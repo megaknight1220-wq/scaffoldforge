@@ -1,0 +1,10 @@
+{
+  "files": [
+    "README.md",
+    ".gitignore",
+    "CMakeLists.txt",
+    "src/greet.hpp",
+    "src/main.cpp",
+    "tests/greet.cpp"
+  ]
+}

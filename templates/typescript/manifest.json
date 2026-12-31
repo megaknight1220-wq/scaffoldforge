@@ -1,0 +1,11 @@
+{
+  "files": [
+    "README.md",
+    ".gitignore",
+    "package.json",
+    "tsconfig.json",
+    "src/greet.ts",
+    "src/main.ts",
+    "test/greet.test.js"
+  ]
+}

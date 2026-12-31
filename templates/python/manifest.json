@@ -1,0 +1,9 @@
+{
+  "files": [
+    "README.md",
+    ".gitignore",
+    "app/__init__.py",
+    "app/__main__.py",
+    "tests/test_greet.py"
+  ]
+}
