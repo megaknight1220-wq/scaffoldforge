@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
-import {plan} from '../dist/core.js';
+import {plan, validatePaths} from '../dist/core.js';
 
 function sandbox(t) {
   const cwd = mkdtempSync(join(tmpdir(),'forge-'));
@@ -78,4 +78,19 @@ test('preserves hidden files, refuses files and directory links',t=>{
   assert.deepEqual(readdirSync(join(cwd,'empty')),[]);
   assert.deepEqual(readdirSync(join(cwd,'full')),['.keep']);
   assert.equal(readFileSync(join(cwd,'full','.keep'),'utf8'),'original');
+});
+
+test('rejects conflicting and unsafe template paths before generation',()=>{
+  for (const paths of [['a','A'],['a','a/b'],['src/a','Src/b'],['.git/config'],
+    ['a/../b'],['CON.txt'],['/absolute'],['a','a'],['a/b','a']])
+    assert.throws(()=>validatePaths(paths));
+  assert.doesNotThrow(()=>validatePaths(['src/main.ts','src/lib.ts']));
+});
+
+test('new destination and reserved npm name',t=>{
+  const {cwd,run} = sandbox(t);
+  assert.match(run('--name','node_modules','--language','typescript').stderr,/Reserved npm/);
+  assert.deepEqual(readdirSync(cwd),[]);
+  assert.equal(run('--name','hello','--language','cpp').status,0);
+  assert.ok(readFileSync(join(cwd,'hello','README.md'),'utf8').startsWith('# hello'));
 });

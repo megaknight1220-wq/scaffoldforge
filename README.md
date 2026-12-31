@@ -1,8 +1,10 @@
 # ScaffoldForge
 
-Create a small, tested starter from local text templates. The generator has no runtime dependencies and never installs packages or runs generated code.
+Generate a TypeScript, Python or C++ project with a working example, a test and instructions for running both. The generator has no runtime dependencies and never installs packages or runs generated code.
 
-## Try it from source
+## Quick start
+
+Download the [v0.1.0 source archive](https://github.com/megaknight1220-wq/scaffoldforge/releases/download/v0.1.0/scaffoldforge-0.1.0.zip) and extract it, or clone this repository.
 
 Use Node.js 22 or 24 and npm. From the extracted source directory run
 
@@ -23,9 +25,11 @@ node dist/cli.js --name prism --language cpp
 
 Read the new README before running anything. Python uses unittest, TypeScript uses tsc and Node's test runner, and C++17 uses CMake and CTest. Optional features add .editorconfig and CONTRIBUTING.md respectively.
 
-Output goes directly under the working directory. Names start with a lowercase ASCII letter and allow lowercase letters, digits, hyphens and underscores up to 64 characters. Windows device names are reserved. Existing destinations must be empty directories. Links and files are refused. Dry runs check the same destination without writing. Use a trusted working directory without concurrent writers. Interrupted writes may leave partial output. Inspect it and retry with a fresh name.
+Output goes directly under the working directory. Names start with a lowercase ASCII letter and allow lowercase letters, digits, hyphens and underscores up to 64 characters. Windows device names are reserved. TypeScript projects also exclude `node_modules`. Existing destinations must be empty directories. Links and files are refused. Dry runs check the same destination without writing. Use a trusted working directory without concurrent writers. Interrupted writes may leave partial output. Inspect it and retry with a fresh name.
 
 ## Terminal demo
+
+Preview a C++ project before creating it. Remove `--dry-run` to write these files.
 
 ```console
 $ node dist/cli.js --name prism --language cpp --dry-run
@@ -37,6 +41,8 @@ Would create prism/
   src/main.cpp
   tests/greet.cpp
 ```
+
+To generate outside this checkout, open a terminal in your projects directory and use the absolute path to the built CLI, for example `node /path/to/scaffoldforge/dist/cli.js`. Run `npm test` from the checkout to rebuild and test the generator.
 
 ## Architecture and templates
 
@@ -52,6 +58,6 @@ Would create prism/
 
 ## Roadmap
 
-Before v0.1.0, review the license and name, validate starters manually across platforms and review CI. Later improvements could include manifest linting and recovery from interrupted writes.
+Planned work includes a standalone manifest checker, recovery from interrupted writes and broader starter build coverage on Windows and macOS.
 
-See [contributing](CONTRIBUTING.md) and [security](SECURITY.md). [MIT license draft](LICENSE) pending review.
+See [contributing](CONTRIBUTING.md) and [security](SECURITY.md). Released under the [MIT license](LICENSE).

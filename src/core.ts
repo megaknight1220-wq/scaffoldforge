@@ -17,17 +17,38 @@ function safePart(part: string) {
     !/^(con|prn|aux|nul|com\d|lpt\d|\.git)(\.|$)/i.test(part);
 }
 
+// Check every prefix before writing, including on case-sensitive hosts.
+export function validatePaths(paths: Iterable<string>) {
+  const seen = new Map<string, string>();
+  for (const path of paths) {
+    const parts = path.split('/');
+    if (!parts.every(safePart)) throw Error('Unsafe output path: ' + path);
+    let prefix = '';
+    for (const [i, part] of parts.entries()) {
+      prefix += part;
+      const key = prefix.toLowerCase();
+      const directory = i < parts.length - 1;
+      if (directory) prefix += '/';
+      if (seen.has(key) && (!directory || seen.get(key) !== prefix))
+        throw Error('Conflicting output paths at ' + path);
+      seen.set(key, prefix);
+    }
+  }
+}
+
 export function plan(name: string, language: string, selected: string[]) {
   if (!/^[a-z][a-z0-9_-]{0,63}$/.test(name) || !safePart(name))
     throw Error('Use 1–64 lowercase letters, digits, _ or -, starting with a letter. Avoid Windows device names.');
+  if (language === 'typescript' && ['node_modules','favicon.ico'].includes(name))
+    throw Error('Reserved npm name. Choose a different --name.');
   if (!languages.includes(language)) throw Error('Choose --language ' + languages.join(', '));
   const folder = join(root, language);
   const {files} = JSON.parse(readFileSync(join(folder, 'manifest.json'), 'utf8'));
   if (!Array.isArray(files) || !files.length) throw Error('Manifest needs a files array');
+  if (!files.every(path => typeof path === 'string')) throw Error('Expected string file paths');
+  validatePaths(files);
   const result = new Map<string,string>();
   for (const path of files) {
-    if (typeof path !== 'string' || !path.split('/').every(safePart) || result.has(path))
-      throw Error('Unsafe or duplicate manifest path: ' + path);
     result.set(path, readFileSync(join(folder, path + '.tpl'), 'utf8').replaceAll('{{name}}', name));
   }
   for (const key of selected) {
@@ -37,6 +58,7 @@ export function plan(name: string, language: string, selected: string[]) {
     if (result.has(path)) throw Error('Duplicate output: ' + path);
     result.set(path, body);
   }
+  validatePaths(result.keys());
   return result;
 }
 
