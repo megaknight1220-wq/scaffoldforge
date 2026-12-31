@@ -4,7 +4,7 @@ Generate a TypeScript, Python or C++ project with a working example, a test and 
 
 ## Quick start
 
-Download the [v0.1.0 source archive](https://github.com/megaknight1220-wq/scaffoldforge/releases/download/v0.1.0/scaffoldforge-0.1.0.zip) and extract it, or clone this repository.
+Download the [v0.1.0 source archive](https://github.com/megaknight1220-wq/scaffoldforge/archive/refs/tags/v0.1.0.zip) and extract it, or clone this repository.
 
 Use Node.js 22 or 24 and npm. From the extracted source directory run
 
